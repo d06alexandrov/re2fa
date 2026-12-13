@@ -23,7 +23,7 @@ AC_PROG_CC
 
 # C++14 is reqired for GoogleTest
 AC_PROG_CXX
-AX_CXX_COMPILE_STDCXX([14], [noext])
+AX_CXX_COMPILE_STDCXX([20], [noext])
 
 AC_CHECK_HEADERS([stdint.h] [stddef.h] [argp.h], [],
   AC_MSG_FAILURE([required headers are missing])

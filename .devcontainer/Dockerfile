@@ -1,0 +1,29 @@
+FROM ubuntu:26.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# Install locale
+RUN apt-get update \
+    && apt-get install -y --no-install-suggests --no-install-recommends \
+    locales \
+    && rm -rf /var/lib/apt/lists/* \
+    && locale-gen en_US.UTF-8
+
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+
+# Install additional packages
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+    sudo \
+    build-essential git doxygen graphviz \
+    zlib1g-dev \
+    libgtest-dev gcovr libbenchmark-dev \
+    autoconf libtool \
+    && rm -rf /var/lib/apt/lists/*
+
+# Grant sudo rights to the default ubuntu user
+RUN usermod -aG sudo ubuntu \
+    && echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu \
+    && chmod 0440 /etc/sudoers.d/ubuntu
