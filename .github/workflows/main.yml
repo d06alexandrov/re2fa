@@ -47,22 +47,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install prerequisites
+        run: sudo apt update && sudo apt install -y lcov
+      - name: Run tests with coverage
+        run: bazel coverage //test/...
+      - name: Generate HTML report
         run: |
-          sudo apt update && sudo apt install -y libgtest-dev
-          pip3 install gcovr
-      - name: Autoreconf
-        run: autoreconf -i
-      - name: Configure
-        run: ./configure --enable-gcovr
-      - name: Make
-        run: make
-      - name: Run tests
-        run: make check -C test
+          genhtml bazel-out/_coverage/_coverage_report.dat -o coverage/html --branch-coverage \
+            --rc derive_function_end_line=0 --ignore-errors inconsistent,inconsistent
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage_html
+          path: coverage/html
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./test/coverage/codecov.xml
+          files: ./bazel-out/_coverage/_coverage_report.dat
 
   test:
     strategy:

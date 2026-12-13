@@ -18,9 +18,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     sudo curl ca-certificates \
     build-essential git git-lfs doxygen graphviz \
-    zlib1g-dev \
-    libgtest-dev gcovr libbenchmark-dev \
-    autoconf libtool \
+    lcov \
     && rm -rf /var/lib/apt/lists/*
 
 # Download Bazel

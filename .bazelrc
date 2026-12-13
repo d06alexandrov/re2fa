@@ -1,3 +1,8 @@
 build --cxxopt=-std=c++17
 build --copt=-Wall --copt=-Wextra
 test --test_output=errors
+
+coverage --combined_report=lcov
+coverage --instrumentation_filter=^//lib[:/]
+coverage --copt=-O0
+coverage --test_output=errors

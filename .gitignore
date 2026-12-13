@@ -13,3 +13,5 @@ m4/l*
 Makefile.in
 missing
 test-driver
+/bazel-*
+/coverage/
