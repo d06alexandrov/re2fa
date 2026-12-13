@@ -27,12 +27,11 @@ jobs:
         run: |
           sudo apt update
           sudo apt install doxygen graphviz
-      - name: Autoreconf
-        run: autoreconf -i
-      - name: Configure
-        run: ./configure
-      - name: Make
-        run: make doxygen-run
+      - name: Build documentation
+        run: |
+          bazel build //:docs
+          mkdir -p doxygen/html
+          tar -xf bazel-bin/html.tar -C doxygen/html
       - name: Upload pages artifact
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
