@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "re_tree_test",
+    srcs = [
+        "re_tree.cpp",
+    ],
+    deps = [
+        "//lib:re2fa",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "nfa_test",
+    srcs = [
+        "nfa.cpp",
+    ],
+    deps = [
+        "//lib:re2fa",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "dfa_test",
+    srcs = [
+        "dfa.cpp",
+    ],
+    deps = [
+        "//lib:re2fa",
+        "@googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "nfa_to_dfa_test",
+    srcs = [
+        "nfa_to_dfa.cpp",
+    ],
+    deps = [
+        "//lib:re2fa",
+        "@googletest//:gtest_main",
+    ],
+)

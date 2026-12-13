@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "dfa_bench",
+    srcs = [
+        "dfa_bench.cpp",
+    ],
+    deps = [
+        "//lib:re2fa",
+        "@google_benchmark//:benchmark_main",
+    ],
+)

@@ -1,0 +1,3 @@
+build --cxxopt=-std=c++17
+build --copt=-Wall --copt=-Wextra
+test --test_output=errors
