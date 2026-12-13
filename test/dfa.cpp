@@ -301,10 +301,3 @@ TEST(dfaTests, append_fragile) {
 	dfa_free(&dfa1);
 	dfa_free(&dfa2);
 }
-
-int main(int argc, char **argv)
-{
-  ::testing::InitGoogleTest(&argc, argv);
-
-  return RUN_ALL_TESTS();
-}

@@ -390,10 +390,3 @@ TEST(nfaTests, join_fragile) {
 	nfa_free(&nfa1);
 	nfa_free(&nfa2);
 }
-
-int main(int argc, char **argv)
-{
-  ::testing::InitGoogleTest(&argc, argv);
-
-  return RUN_ALL_TESTS();
-}

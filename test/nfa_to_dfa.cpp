@@ -87,10 +87,3 @@ TEST(nfa_to_dfaTests, a_pt_10c_fragile) {
 	dfa_free(&dfa);
 	nfa_free(&nfa);
 }
-
-int main(int argc, char **argv)
-{
-  ::testing::InitGoogleTest(&argc, argv);
-
-  return RUN_ALL_TESTS();
-}

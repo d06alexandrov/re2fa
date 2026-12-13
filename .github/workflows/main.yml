@@ -22,13 +22,10 @@ jobs:
           fetch-depth: 0
       - name: Install build-wrapper
         uses: SonarSource/sonarqube-scan-action/install-build-wrapper@70bad232163b09d998ea0707ee80c0ec80798c16 # 8.5.1
-      - name: Autoreconf
-        run: autoreconf -i
-      - name: Configure
-        run: ./configure
       - name: Run build-wrapper
         run: |
-          build-wrapper-linux-x86-64 --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }} make
+          build-wrapper-linux-x86-64 --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }} \
+            bazel --batch build --spawn_strategy=local --strategy=Genrule=local //lib/... //tools/...
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # 8.5.1
         env:
