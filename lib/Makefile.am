@@ -3,7 +3,6 @@ lib_LTLIBRARIES = librefa.la
 librefa_la_SOURCES = \
 	dfa.c \
 	dfa.h \
-	dfastat.h \
 	dfa_to_nfa.c \
 	dfa_to_nfa.h \
 	Makefile.am \
