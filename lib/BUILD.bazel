@@ -22,7 +22,7 @@ cc_library(
         "tree_to_nfa.h",
     ],
     local_defines = [
-        "HAVE_ZLIB",
+        "USE_ZLIB",
     ],
     deps = [
         "@zlib",

@@ -15,28 +15,41 @@ Doxygen documentation is hosted at
 
 To build this library and corresponding tools you need the following software.
 
-* Autotools including Automake and Libtool.
-* (optional) libz library for DFA file compression.
-* (for OSX) argp library.
+* [Bazel](https://bazel.build) (the version is pinned in `.bazelversion`;
+  [Bazelisk](https://github.com/bazelbuild/bazelisk) will fetch it
+  automatically).
+* A C and C++ compiler.
+
+Other dependencies (zlib for DFA file compression, GoogleTest and Google
+Benchmark) are downloaded by Bazel.
+
+To generate the documentation you also need Doxygen and Graphviz installed.
 
 ## Building ##
 
 To build this library and corresponding application you have to execute
 the following commands from the top directory of the project.
 
-Create configure script:
+Build the library and the `re2fa` tool:
 ```
-$ autoreconf -i
-```
-
-Generate makefiles:
-```
-$ ./configure
+$ bazel build //lib/... //tools/...
 ```
 
-Build:
+The tool is available as `bazel-bin/tools/re2fa`.
+
+Run the tests:
 ```
-$ make
+$ bazel test //test/...
+```
+
+Run the benchmarks:
+```
+$ bazel run -c opt //benchmark:dfa_bench
+```
+
+Build the Doxygen documentation (the result is in `bazel-bin/doxygen/html/`):
+```
+$ bazel build //:docs
 ```
 
 ## Running application re2fa ##
