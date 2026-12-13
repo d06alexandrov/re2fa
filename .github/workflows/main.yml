@@ -82,7 +82,13 @@ jobs:
       - name: Autoreconf
         run: autoreconf -i
       - name: Configure
-        run: ./configure
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            PREFIX="$(brew --prefix)"
+            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
+            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
+          fi
+          ./configure
       - name: Make
         run: make
       - name: Run tests
@@ -117,7 +123,13 @@ jobs:
       - name: Autoreconf
         run: autoreconf -i
       - name: Configure
-        run: ./configure
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            PREFIX="$(brew --prefix)"
+            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
+            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
+          fi
+          ./configure
       - name: Make
         run: make
       - name: Run benchmark tests
