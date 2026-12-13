@@ -22,9 +22,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Download Bazel
-COPY .bazelversion /tmp/.bazelversion
+COPY .bazelversion .bazelversion.sha256 /tmp/
 RUN BAZEL_VERSION=$(tr -d '[:space:]' < /tmp/.bazelversion) \
-    && curl -fsSL "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-x86_64" -o /usr/local/bin/bazel \
+    && curl -fsSL --proto "=https" --tlsv1.2 "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-x86_64" -o /usr/local/bin/bazel \
+    && sha256sum -c /tmp/.bazelversion.sha256 \
     && chmod +x /usr/local/bin/bazel \
     && rm /tmp/.bazelversion
 
