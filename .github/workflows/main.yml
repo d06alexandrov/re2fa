@@ -75,35 +75,16 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Install prerequisites
-        run: |
-          if [ "$RUNNER_OS" == "macOS" ]; then
-            brew install automake libtool argp-standalone googletest
-          elif [ "$RUNNER_OS" == "Linux" ]; then
-            sudo apt update && sudo apt install -y libgtest-dev
-          fi
-      - name: Autoreconf
-        run: autoreconf -i
-      - name: Configure
-        run: |
-          if [ "$RUNNER_OS" == "macOS" ]; then
-            PREFIX="$(brew --prefix)"
-            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
-            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
-          fi
-          ./configure
-      - name: Make
-        run: make
       - name: Run tests
-        run: make check -C test
+        run: bazel test //test/...
       - name: Upload test log
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test_log_${{ github.job }}_${{ matrix.os }}
           path: |
-            test/*.log
-            config.log
+            bazel-testlogs/test/**/test.log
+            bazel-testlogs/test/**/test.xml
 
   benchmark:
     needs: test
@@ -116,32 +97,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Install prerequisites
+      - name: Run benchmark
         run: |
-          if [ "$RUNNER_OS" == "macOS" ]; then
-            brew install automake libtool argp-standalone google-benchmark
-          elif [ "$RUNNER_OS" == "Linux" ]; then
-            sudo apt update && sudo apt install -y libbenchmark-dev
-          fi
-      - name: Autoreconf
-        run: autoreconf -i
-      - name: Configure
-        run: |
-          if [ "$RUNNER_OS" == "macOS" ]; then
-            PREFIX="$(brew --prefix)"
-            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
-            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
-          fi
-          ./configure
-      - name: Make
-        run: make
-      - name: Run benchmark tests
-        run: make check -C benchmark
-      - name: Upload test log
+          bazel build -c opt //benchmark:dfa_bench
+          bazel-bin/benchmark/dfa_bench \
+            --benchmark_out=${{ github.workspace }}/benchmark_${{ matrix.os }}.json --benchmark_out_format=json
+      - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test_log_${{ github.job }}_${{ matrix.os }}
-          path: |
-            benchmark/*.log
-            config.log
+          name: benchmark_${{ matrix.os }}
+          path: benchmark_${{ matrix.os }}.json
