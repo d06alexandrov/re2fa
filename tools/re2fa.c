@@ -16,7 +16,7 @@
 
 #include <pthread.h>
 
-#include <refa.h>
+#include "refa.h"
 
 const char *argp_program_version = PACKAGE_VERSION;
 const char *argp_program_bug_address = PACKAGE_BUGREPORT;

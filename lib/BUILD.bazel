@@ -21,5 +21,6 @@ cc_library(
         "refa.h",
         "tree_to_nfa.h",
     ],
+    includes = ["."],
     visibility = ["//visibility:public"],
 )
