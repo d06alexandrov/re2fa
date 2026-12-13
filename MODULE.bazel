@@ -9,6 +9,11 @@ bazel_dep(
 )
 
 bazel_dep(
+    name = "zlib",
+    version = "1.4",
+)
+
+bazel_dep(
     name = "googletest",
     version = "1.18.0",
     dev_dependency = True,

@@ -21,6 +21,12 @@ cc_library(
         "refa.h",
         "tree_to_nfa.h",
     ],
+    local_defines = [
+        "HAVE_ZLIB",
+    ],
+    deps = [
+        "@zlib",
+    ],
     includes = ["."],
     visibility = ["//visibility:public"],
 )
