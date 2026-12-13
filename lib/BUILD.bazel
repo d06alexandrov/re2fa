@@ -1,0 +1,38 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "re2fa",
+    srcs = [
+        "dfa.c",
+        "dfa_to_nfa.c",
+        "nfa.c",
+        "nfa_to_dfa.c",
+        "parser.c",
+        "parser_inner.c",
+        "parser_inner.h",
+        "tree_to_nfa.c",
+    ],
+    hdrs = [
+        "dfa.h",
+        "dfa_to_nfa.h",
+        "nfa.h",
+        "nfa_to_dfa.h",
+        "parser.h",
+        "refa.h",
+        "tree_to_nfa.h",
+    ],
+    local_defines = [
+        "USE_ZLIB",
+    ],
+    deps = [
+        "@zlib",
+    ],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

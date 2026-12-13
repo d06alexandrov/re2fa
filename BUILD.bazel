@@ -1,0 +1,17 @@
+# Doxygen documentation. Uses the system doxygen and graphviz (not hermetic).
+genrule(
+    name = "docs",
+    srcs = ["Doxyfile.in", "README.md", "//lib:headers"],
+    outs = ["html.tar"],
+    cmd = """
+        sed -e 's|@DX_PROJECT@|re2fa|' \\
+            -e 's|@PACKAGE_VERSION@|{version}|' \\
+            -e 's|@DX_DOCDIR@|$(RULEDIR)/doxygen|' \\
+            -e 's|^EXCLUDE_SYMLINKS .*|EXCLUDE_SYMLINKS = NO|' \\
+            -e 's|@srcdir@|.|' $(location Doxyfile.in) > $(RULEDIR)/Doxyfile
+        doxygen $(RULEDIR)/Doxyfile
+        tar -cf $@ -C $(RULEDIR)/doxygen/html .
+    """.format(version = module_version()),
+    # Needs the system doxygen/dot, which are not available in the sandbox.
+    tags = ["local"],
+)

@@ -346,10 +346,3 @@ TEST(re_treeTests, test_incorrect_charclass_with_octet1) {
 TEST(re_treeTests, test_incorrect_charclass_with_octet2) {
 	PARSE_INCORRECT_REGEXP("/a[\\12]c/");
 }
-
-int main(int argc, char **argv)
-{
-  ::testing::InitGoogleTest(&argc, argv);
-
-  return RUN_ALL_TESTS();
-}

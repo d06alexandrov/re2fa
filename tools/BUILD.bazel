@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "re2fa",
+    local_defines = [
+        'PACKAGE_VERSION=\\"{}\\"'.format(module_version()),
+        'PACKAGE_BUGREPORT=\\"https://github.com/d06alexandrov/re2fa/issues\\"',
+    ],
+    srcs = [
+        "re2fa.c",
+    ],
+    deps = [
+        "//lib:re2fa"
+    ],
+)
+

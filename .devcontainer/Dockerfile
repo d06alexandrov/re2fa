@@ -16,12 +16,18 @@ ENV LC_ALL=en_US.UTF-8
 # Install additional packages
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-    sudo \
-    build-essential git doxygen graphviz \
-    zlib1g-dev \
-    libgtest-dev gcovr libbenchmark-dev \
-    autoconf libtool \
+    sudo curl ca-certificates \
+    build-essential git git-lfs doxygen graphviz \
+    lcov \
     && rm -rf /var/lib/apt/lists/*
+
+# Download Bazel
+COPY .bazelversion .bazelversion.sha256 /tmp/
+RUN BAZEL_VERSION=$(tr -d '[:space:]' < /tmp/.bazelversion) \
+    && curl -fsSL --proto "=https" --tlsv1.2 "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-linux-x86_64" -o /usr/local/bin/bazel \
+    && sha256sum -c /tmp/.bazelversion.sha256 \
+    && chmod +x /usr/local/bin/bazel \
+    && rm /tmp/.bazelversion
 
 # Grant sudo rights to the default ubuntu user
 RUN usermod -aG sudo ubuntu \
