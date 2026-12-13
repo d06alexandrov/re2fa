@@ -3,7 +3,8 @@
 {
 	"name": "u-scope",
 	"build": {
-		"dockerfile": "Dockerfile"
+		"dockerfile": "Dockerfile",
+		"context": ".."
 	},
 	"remoteUser": "ubuntu",
 	"updateRemoteUserUID": true,
