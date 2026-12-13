@@ -17,7 +17,7 @@ jobs:
       BUILD_WRAPPER_OUT_DIR: sonarcloud
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install sonar-scanner and build-wrapper
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           sudo apt update && sudo apt install -y libgtest-dev
@@ -57,7 +57,7 @@ jobs:
       - name: Run tests
         run: make check -C test
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./test/coverage/codecov.xml
@@ -71,25 +71,31 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           if [ "$RUNNER_OS" == "macOS" ]; then
-            brew install automake argp-standalone googletest
+            brew install automake libtool argp-standalone googletest
           elif [ "$RUNNER_OS" == "Linux" ]; then
             sudo apt update && sudo apt install -y libgtest-dev
           fi
       - name: Autoreconf
         run: autoreconf -i
       - name: Configure
-        run: ./configure
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            PREFIX="$(brew --prefix)"
+            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
+            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
+          fi
+          ./configure
       - name: Make
         run: make
       - name: Run tests
         run: make check -C test
       - name: Upload test log
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: test_log_${{ github.job }}_${{ matrix.os }}
           path: |
@@ -106,25 +112,31 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           if [ "$RUNNER_OS" == "macOS" ]; then
-            brew install automake argp-standalone google-benchmark
+            brew install automake libtool argp-standalone google-benchmark
           elif [ "$RUNNER_OS" == "Linux" ]; then
             sudo apt update && sudo apt install -y libbenchmark-dev
           fi
       - name: Autoreconf
         run: autoreconf -i
       - name: Configure
-        run: ./configure
+        run: |
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            PREFIX="$(brew --prefix)"
+            export CPPFLAGS="-I$PREFIX/include $CPPFLAGS"
+            export LDFLAGS="-L$PREFIX/lib $LDFLAGS"
+          fi
+          ./configure
       - name: Make
         run: make
       - name: Run benchmark tests
         run: make check -C benchmark
       - name: Upload test log
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: test_log_${{ github.job }}_${{ matrix.os }}
           path: |
