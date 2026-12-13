@@ -17,7 +17,7 @@ jobs:
       BUILD_WRAPPER_OUT_DIR: sonarcloud
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install sonar-scanner and build-wrapper
@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           sudo apt update && sudo apt install -y libgtest-dev
@@ -71,7 +71,7 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           if [ "$RUNNER_OS" == "macOS" ]; then
@@ -106,7 +106,7 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Install prerequisites
         run: |
           if [ "$RUNNER_OS" == "macOS" ]; then
