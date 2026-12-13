@@ -37,18 +37,20 @@ AC_ARG_WITH([zlib],
   [with_zlib=check]
 )
 
+have_zlib=no
 AS_IF(
   [test "x$with_zlib" != xno],
-  [AC_CHECK_LIB([z], [main],
-    [AC_DEFINE([USE_ZLIB], [], [Use zlib library]) [with_zlib=yes]],
-    [if test "x$with_zlib" != xcheck; then
-      AC_MSG_FAILURE([--with-zlib was given, but test for zlib failed])
-     fi
-    ]
-  )]
+  [AC_CHECK_HEADER([zlib.h],
+    [AC_CHECK_LIB([z], [gzopen], [have_zlib=yes])])
+   AS_IF(
+    [test "x$have_zlib" = xyes],
+    [AC_DEFINE([USE_ZLIB], [1], [Use zlib library])],
+    [AS_IF([test "x$with_zlib" != xcheck],
+      [AC_MSG_FAILURE([--with-zlib was given, but zlib.h/libz were not found])])
+    ])
+  ]
 )
-
-AC_DEFINE([USE_ZLIB], [], [Use zlib library])
+with_zlib=$have_zlib
 AM_CONDITIONAL([USE_ZLIB], [test "x$with_zlib" = xyes])
 
 AC_SEARCH_LIBS([argp_parse],
