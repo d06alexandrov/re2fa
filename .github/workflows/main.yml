@@ -7,21 +7,21 @@ on:
     branches: [ master ]
 
 jobs:
-  sonarcloud:
+  sonarqube:
     strategy:
       fail-fast: false
 
     runs-on: ubuntu-latest
 
     env:
-      BUILD_WRAPPER_OUT_DIR: sonarcloud
+      BUILD_WRAPPER_OUT_DIR: sonarqube
 
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Install sonar-scanner and build-wrapper
-        uses: SonarSource/sonarcloud-github-c-cpp@v1
+      - name: Install build-wrapper
+        uses: SonarSource/sonarqube-scan-action/install-build-wrapper@v8
       - name: Autoreconf
         run: autoreconf -i
       - name: Configure
@@ -29,12 +29,14 @@ jobs:
       - name: Run build-wrapper
         run: |
           build-wrapper-linux-x86-64 --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }} make
-      - name: Run sonar-scanner
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v8
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          sonar-scanner --define project.settings=.github/sonar-project.properties --define sonar.cfamily.build-wrapper-output="${{ env.BUILD_WRAPPER_OUT_DIR }}"
+        with:
+          args: >
+            --define project.settings=.github/sonar-project.properties
+            --define sonar.cfamily.compile-commands=${{ env.BUILD_WRAPPER_OUT_DIR }}/compile_commands.json
 
   codecov:
     strategy:
