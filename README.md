@@ -8,8 +8,11 @@ The RE2FA is a small library that can generate Deterministic Finite-state
 Automata (DFA) from a set of Regular Expression.
 It could be used for researches of the Exponential Blowup problem.
 
-Doxygen documentation is hosted at
+Doxygen documentation is hosted on
 [GitHub Pages](https://d06alexandrov.github.io/re2fa).
+
+Source code is available on
+[GitHub](https://github.com/d06alexandrov/re2fa).
 
 ## Prerequisites ##
 
