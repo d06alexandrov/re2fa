@@ -18,6 +18,85 @@
 
 static inline size_t max_size(size_t a, size_t b) { return a > b ? a : b; }
 
+/**
+ * structure that represents a set of NFA transitions that share the same label
+ */
+struct nfa_edge {
+    /**
+     * @brief Array of pointed nfa nodes.
+     */
+    size_t *to;
+    /**
+     * @brief Number of pointed nfa nodes.
+     */
+    size_t cnt;
+};
+
+/**
+ * structure that represents Non-deterministic Finite-state Automaton's state
+ */
+struct nfa_node {
+    /**
+     * @brief List of lambda transitions.
+     */
+    struct nfa_edge lambda_trans;
+
+    /**
+     * @brief List of regular transitions.
+     */
+    struct nfa_edge trans[256];
+
+    /**
+     * @brief True if this state is accepting (final).
+     */
+    bool final;
+
+    /**
+     * @brief True if, for every symbol, the state has a transition to itself.
+     */
+    bool self_closed;
+
+    /**
+     * @brief True if, for every symbol, the state has a transition to a final state.
+     */
+    bool prefinal;
+};
+
+struct nfa {
+    /**
+     * char string with arbitrary information
+     * using mainly for storing original regular expression
+     */
+    char *comment; /* char string with any info */
+
+    /**
+     * size of allocated for the comment memory
+     */
+    size_t comment_size;
+
+    /**
+     * total number of nfa states
+     */
+    size_t node_cnt;
+
+    /**
+     * number of allocated states (greater or equal to the node_cnt)
+     */
+    size_t node_mem_size;
+
+    /**
+     * array that holds all nfa states (nodes)
+     */
+    struct nfa_node *nodes;
+
+    /**
+     * index of the first (initial) state
+     */
+    size_t first_index;
+};
+
+static void nfa_init(struct nfa *nfa);
+static void nfa_deinit(struct nfa *nfa);
 static int nfa_lambda_reachable(size_t *dst, size_t *cnt, size_t from, struct nfa *src);
 static int nfa_trans_reachable(size_t *dst, size_t *cnt, size_t from, struct nfa *src);
 static void nfa_print(struct nfa *);
@@ -34,7 +113,7 @@ static int nfa_node_remove_trans(struct nfa_node *, unsigned char, size_t);
 /* remove all transitions from node */
 static int nfa_node_remove_trans_all(struct nfa_node *);
 
-int nfa_alloc(struct nfa *nfa)
+static void nfa_init(struct nfa *nfa)
 {
     nfa->comment = NULL;
     nfa->comment_size = 0;
@@ -42,17 +121,61 @@ int nfa_alloc(struct nfa *nfa)
     nfa->node_mem_size = 0;
     nfa->nodes = NULL;
     nfa->first_index = 0;
-    return 0;
+}
+
+static void nfa_deinit(struct nfa *nfa)
+{
+    for (size_t i = 0; i < nfa->node_cnt; i++) {
+        nfa_node_free(&(nfa->nodes[i]));
+    }
+    free(nfa->nodes);
+    free(nfa->comment);
+}
+
+struct nfa *nfa_alloc(void)
+{
+    struct nfa *nfa = malloc(sizeof(struct nfa));
+    if (nfa != NULL) {
+        nfa_init(nfa);
+    }
+
+    return nfa;
 }
 
 void nfa_free(struct nfa *nfa)
 {
     if (nfa != NULL) {
-        for (size_t i = 0; i < nfa->node_cnt; i++)
-            nfa_node_free(&(nfa->nodes[i]));
-        free(nfa->nodes);
-        free(nfa->comment);
+        nfa_deinit(nfa);
+        free(nfa);
     }
+}
+
+int nfa_set_comment(struct nfa *nfa, const char *comment, size_t size)
+{
+    char *mem = NULL;
+
+    if (size > 0) {
+        mem = malloc(size);
+        if (mem == NULL) {
+            return -1;
+        }
+        memcpy(mem, comment, size);
+    }
+
+    free(nfa->comment);
+    nfa->comment = mem;
+    nfa->comment_size = size;
+
+    return 0;
+}
+
+const char *nfa_get_comment(const struct nfa *nfa, size_t *size)
+{
+    if (size != NULL) {
+        *size = nfa->comment_size;
+    }
+
+    return nfa->comment;
 }
 
 size_t nfa_state_count(const struct nfa *nfa) { return nfa->node_cnt; }
@@ -80,7 +203,7 @@ int nfa_rebuild(struct nfa *nfa)
            *tmp2 = malloc(sizeof(size_t) * (nfa->node_cnt + 1)), tmp_cnt, tmp_cnt2,
            magic_num = nfa->node_cnt + 1;
 
-    nfa_alloc(&fa);
+    nfa_init(&fa);
 
     nfa_trans_reachable(tmp1, &tmp_cnt, nfa->first_index, nfa);
     /* nodes in `tmp' are in depth order */
@@ -182,7 +305,7 @@ int nfa_rebuild(struct nfa *nfa)
     nfa->comment = NULL;
     nfa->comment_size = 0;
 
-    nfa_free(nfa);
+    nfa_deinit(nfa);
     *nfa = fa;
 
     free(tmp1);
@@ -381,7 +504,7 @@ int nfa_remove_lambda(struct nfa *nfa)
 
     size_t *tmp = malloc(sizeof(size_t) * (nfa->node_cnt + 1)), tmp_cnt;
 
-    nfa_alloc(&fa);
+    nfa_init(&fa);
 
     fa.first_index = nfa->first_index;
 
@@ -422,7 +545,7 @@ int nfa_remove_lambda(struct nfa *nfa)
     nfa->comment = NULL;
     nfa->comment_size = 0;
 
-    nfa_free(nfa);
+    nfa_deinit(nfa);
 
     *nfa = fa;
 

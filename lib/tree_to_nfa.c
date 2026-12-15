@@ -23,16 +23,12 @@ int convert_tree_to_lambdanfa(struct nfa *dst, struct regexp_tree *src)
     nfa_add_node(dst, &first);
     nfa_add_node(dst, &last);
 
-    dst->first_index = first;
-    dst->nodes[last].final = 1;
+    nfa_set_initial_state(dst, first);
+    nfa_state_set_final(dst, last, 1);
 
     regexp_node_to_subnfa(dst, first, last, &(src->root));
 
-    dst->comment_size = src->comment_size;
-    dst->comment = malloc(dst->comment_size);
-    memcpy(dst->comment, src->comment, dst->comment_size);
-
-    return 0;
+    return nfa_set_comment(dst, src->comment, src->comment_size);
 }
 
 int regexp_node_to_subnfa_norepeat(struct nfa *dst, size_t from, size_t to,

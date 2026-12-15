@@ -15,103 +15,49 @@
 #include <stddef.h>
 
 /**
- * structure that represents a set of NFA transitions that share the same label
+ * @brief Structure that represents Non-deterministic Finite-state Automaton.
  */
-struct nfa_edge {
-    /**
-     * @brief Array of pointed nfa nodes.
-     */
-    size_t *to;
-    /**
-     * @brief Number of pointed nfa nodes.
-     */
-    size_t cnt;
-};
+struct nfa;
 
 /**
- * structure that represents Non-deterministic Finite-state Automaton's state
+ * @brief Allocate memory for the NFA structure.
+ *
+ * Allocates memory for the NFA structure and initializes its fields.
+ *
+ * @return Pointer to the allocated NFA structure, or NULL if allocation fails.
  */
-struct nfa_node {
-    /**
-     * @brief List of lambda transitions.
-     */
-    struct nfa_edge lambda_trans;
-
-    /**
-     * @brief List of regular transitions.
-     */
-    struct nfa_edge trans[256];
-
-    /**
-     * @brief True if this state is accepting (final).
-     */
-    bool final;
-
-    /**
-     * @brief True if, for every symbol, the state has a transition to itself.
-     */
-    bool self_closed;
-
-    /**
-     * @brief True if, for every symbol, the state has a transition to a final state.
-     */
-    bool prefinal;
-};
+struct nfa *nfa_alloc(void);
 
 /**
- * structure that represents Non-deterministic Finite-state Automaton's (NFA)
- */
-struct nfa {
-    /**
-     * char string with arbitrary information
-     * using mainly for storing original regular expression
-     */
-    char *comment; /* char string with any info */
-
-    /**
-     * size of allocated for the comment memory
-     */
-    size_t comment_size;
-
-    /**
-     * total number of nfa states
-     */
-    size_t node_cnt;
-
-    /**
-     * number of allocated states (greater or equal to the node_cnt)
-     */
-    size_t node_mem_size;
-
-    /**
-     * array that holds all nfa states (nodes)
-     */
-    struct nfa_node *nodes;
-
-    /**
-     * index of the first (initial) state
-     */
-    size_t first_index;
-};
-
-/**
- * Initialization of NFA structure.
+ * @brief Free memory allocated for the NFA structure.
  *
- * Simple initialization of the NFA object.
- *
- * @param nfa	pointer to the nfa structure
- * @return	0 on success
- */
-int nfa_alloc(struct nfa *nfa);
-
-/**
- * Deinitialization of NFA structure.
- *
- * Just freeing memory allocated for the NFA inner fields.
- *
- * @param nfa	pointer to the nfa structure
+ * @param nfa Pointer to the NFA structure to be freed.
  */
 void nfa_free(struct nfa *nfa);
+
+/**
+ * @brief Set the comment of the NFA.
+ *
+ * Comment is an arbitrary data, mainly used for storing the original regular
+ * expression. The data is copied.
+ *
+ * @param nfa     pointer to the nfa structure
+ * @param comment data to be copied (may be NULL if size is 0)
+ * @param size    size of the data in bytes
+ * @return        0 on success
+ */
+int nfa_set_comment(struct nfa *nfa, const char *comment, size_t size);
+
+/**
+ * @brief Get the comment of the NFA.
+ *
+ * Returned pointer must not be used after NFA changes.
+ *
+ * @param nfa  pointer to the nfa structure
+ * @param size if not NULL then it will be set to the size of the comment
+ * @return     pointer to the comment data (NULL if there is no comment)
+ */
+const char *nfa_get_comment(const struct nfa *nfa, size_t *size);
 
 /**
  * Number of NFA's states.
