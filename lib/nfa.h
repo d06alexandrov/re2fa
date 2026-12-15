@@ -1,10 +1,9 @@
-/*
- * Declaration of nondeterministic finite automaton.
- *
- * Authors: Dmitriy Alexandrov <d06alexandrov@gmail.com>
- */
+// SPDX-FileCopyrightText: 2026 Dmitriy Alexandrov <d.alexandrov@dalogik.com>
+// SPDX-License-Identifier: GPL-3.0-only
 
 /**
+ * Declaration of nondeterministic finite automaton.
+ *
  * @addtogroup nfa nfa
  * @{
  */
@@ -12,88 +11,87 @@
 #ifndef REFA_NFA_H
 #define REFA_NFA_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+
+/**
+ * structure that represents a set of NFA transitions that share the same label
+ */
+struct nfa_edge {
+    /**
+     * @brief Array of pointed nfa nodes.
+     */
+    size_t *to;
+    /**
+     * @brief Number of pointed nfa nodes.
+     */
+    size_t cnt;
+};
 
 /**
  * structure that represents Non-deterministic Finite-state Automaton's state
  */
 struct nfa_node {
-	/**
-	 * index of this node (state)
-	 */
-	size_t index;
+    /**
+     * @brief List of lambda transitions.
+     */
+    struct nfa_edge lambda_trans;
 
-	/**
-	 * is this node is an accepting (final) state
-	 */
-	bool isfinal;
+    /**
+     * @brief List of regular transitions.
+     */
+    struct nfa_edge trans[256];
 
-	/**
-	 * is this node is self closed state (all transitions go to itself)
-	 */
-	bool self_closed;
+    /**
+     * @brief True if this state is accepting (final).
+     */
+    bool final;
 
-	/**
-	 * are all transitions from this node go the final states
-	 */
-	bool prefinal;
+    /**
+     * @brief True if, for every symbol, the state has a transition to itself.
+     */
+    bool self_closed;
 
-	/**
-	 * list of lambda-transitions
-	 */
-	size_t *lambda_trans;
-
-	/**
-	 * total number of lambda transitions
-	 */
-	size_t lambda_cnt;
-
-	/**
-	 * regular transitions
-	 */
-	size_t *trans[256];
-
-	/**
-	 * total number of regular transitions
-	 */
-	size_t trans_cnt[256];
+    /**
+     * @brief True if, for every symbol, the state has a transition to a final state.
+     */
+    bool prefinal;
 };
 
 /**
  * structure that represents Non-deterministic Finite-state Automaton's (NFA)
  */
 struct nfa {
-	/**
-	 * char string with arbitrary information
-	 * using mainly for storing original regular expression
-	 */
-	char *comment; /* char string with any info */
+    /**
+     * char string with arbitrary information
+     * using mainly for storing original regular expression
+     */
+    char *comment; /* char string with any info */
 
-	/**
-	 * size of allocated for the comment memory
-	 */
-	size_t comment_size;
+    /**
+     * size of allocated for the comment memory
+     */
+    size_t comment_size;
 
-	/**
-	 * total number of nfa states
-	 */
-	size_t node_cnt;
+    /**
+     * total number of nfa states
+     */
+    size_t node_cnt;
 
-	/**
-	 * number of allocated states (greater or equal to the node_cnt)
-	 */
-	size_t node_mem_size;
+    /**
+     * number of allocated states (greater or equal to the node_cnt)
+     */
+    size_t node_mem_size;
 
-	/**
-	 * array that holds all nfa states (nodes)
-	 */
-	struct nfa_node	*nodes;
+    /**
+     * array that holds all nfa states (nodes)
+     */
+    struct nfa_node *nodes;
 
-	/**
-	 * index of the first (initial) state
-	 */
-	size_t first_index;
+    /**
+     * index of the first (initial) state
+     */
+    size_t first_index;
 };
 
 /**
@@ -265,8 +263,7 @@ int nfa_add_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to);
  * @param trans	if not NULL then it will point to the list of states
  * @return	0 on success
  */
-size_t nfa_get_trans(const struct nfa *nfa, size_t from, unsigned char mark,
-		     size_t **trans);
+size_t nfa_get_trans(const struct nfa *nfa, size_t from, unsigned char mark, size_t **trans);
 
 /**
  * Remove transition from NFA.
@@ -279,8 +276,7 @@ size_t nfa_get_trans(const struct nfa *nfa, size_t from, unsigned char mark,
  * @param to	right state's index
  * @return	0 on success
  */
-int nfa_remove_trans(struct nfa *nfa, size_t from, unsigned char mark,
-		     size_t to);
+int nfa_remove_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to);
 
 /**
  * Remove all transitions from specific NFA's state.
