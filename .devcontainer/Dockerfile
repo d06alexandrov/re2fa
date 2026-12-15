@@ -18,6 +18,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     sudo curl ca-certificates \
     build-essential git git-lfs doxygen graphviz \
+    clang-format \
     lcov \
     && rm -rf /var/lib/apt/lists/*
 
