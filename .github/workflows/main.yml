@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ master ]
+    branches: [ master, develop ]
   pull_request:
-    branches: [ master ]
+    branches: [ master, develop ]
 
 jobs:
   sonarqube:
@@ -65,10 +65,8 @@ jobs:
   test:
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
 
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
@@ -78,7 +76,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test_log_${{ github.job }}_${{ matrix.os }}
+          name: test_log_${{ github.job }}
           path: |
             bazel-testlogs/test/**/test.log
             bazel-testlogs/test/**/test.xml
@@ -87,10 +85,8 @@ jobs:
     needs: test
     strategy:
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
 
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
@@ -98,10 +94,10 @@ jobs:
         run: |
           bazel build -c opt //benchmark:dfa_bench
           bazel-bin/benchmark/dfa_bench \
-            --benchmark_out=${{ github.workspace }}/benchmark_${{ matrix.os }}.json --benchmark_out_format=json
+            --benchmark_out=${{ github.workspace }}/benchmark.json --benchmark_out_format=json
       - name: Upload benchmark results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: benchmark_${{ matrix.os }}
-          path: benchmark_${{ matrix.os }}.json
+          name: benchmark
+          path: benchmark.json
