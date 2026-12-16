@@ -129,8 +129,8 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state)
 
 static struct argp argp = {options, parse_opt, args_doc, doc, 0, 0, 0};
 
-int main_regexp_to_nfa(struct nfa **, char **, int *);
-int main_nfa_to_dfa(struct dfa **, struct nfa *, int *cnt);
+int main_regexp_to_nfa(struct nfa ***, char **, int *);
+int main_nfa_to_dfa(struct dfa **, struct nfa **, int *cnt);
 /* join dfa into one */
 int main_dfa_join(struct dfa *dfa, int cnt, int t_cnt);
 
@@ -158,7 +158,7 @@ int main(int argc, char **argv)
 
 	int	regexp_cnt = 0, nfa_cnt = 0, dfa_cnt = 0;
 	char		**regexp = NULL;
-	struct nfa	*nfa = NULL;
+	struct nfa	**nfa = NULL;
 	struct dfa	*dfa = NULL;
 
 	switch (arguments.input_type) {
@@ -217,7 +217,7 @@ int main(int argc, char **argv)
 			dfa_cnt = nfa_cnt;
 			main_nfa_to_dfa(&dfa, nfa, &dfa_cnt);
 			for (int i = 0; i < nfa_cnt; i++)
-				nfa_free(nfa + i);
+				nfa_free(nfa[i]);
 			free(nfa);
 		}
 
@@ -286,38 +286,38 @@ out:
 	return ret;
 }
 
-int main_regexp_to_nfa(struct nfa **nfa, char **regexp, int *cnt)
+int main_regexp_to_nfa(struct nfa ***nfa, char **regexp, int *cnt)
 {
 	int	processed = 0;
-	*nfa = malloc(sizeof(struct nfa) * (*cnt));
+	*nfa = malloc(sizeof(struct nfa *) * (*cnt));
 
 	for (int i = 0; i < *cnt; i++) {
 		struct regexp_tree	*tree;
 		tree = regexp_to_tree(regexp[i], NULL);
 		if (tree == NULL)
 			continue;
-		nfa_alloc(&(*nfa)[processed]);
-		convert_tree_to_lambdanfa(&(*nfa)[processed], tree);
+		(*nfa)[processed] = nfa_alloc();
+		convert_tree_to_lambdanfa((*nfa)[processed], tree);
 		regexp_tree_free(tree);
 		processed++;
 	}
 
-	*nfa = realloc(*nfa, sizeof(struct nfa) * processed);
+	*nfa = realloc(*nfa, sizeof(struct nfa *) * processed);
 
 	*cnt = processed;
 
 	return 0;
 }
 
-int main_nfa_to_dfa(struct dfa **dfa, struct nfa *nfa, int *cnt)
+int main_nfa_to_dfa(struct dfa **dfa, struct nfa **nfa, int *cnt)
 {
 	int	processed = 0;
 	*dfa = malloc(sizeof(struct dfa) * *cnt);
 
 	for (int i = 0; i < *cnt; i++) {
-		nfa_rebuild(&nfa[i]);
+		nfa_rebuild(nfa[i]);
 		dfa_alloc(&(*dfa)[i]);
-		convert_nfa_to_dfa(&(*dfa)[i], &nfa[i]);
+		convert_nfa_to_dfa(&(*dfa)[i], nfa[i]);
 		if (arguments.minimize)
 			dfa_minimize(&(*dfa)[i]);
 		processed++;
