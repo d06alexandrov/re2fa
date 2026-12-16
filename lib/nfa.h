@@ -60,7 +60,7 @@ int nfa_set_comment(struct nfa *nfa, const char *comment, size_t size);
 const char *nfa_get_comment(const struct nfa *nfa, size_t *size);
 
 /**
- * Number of NFA's states.
+ * @brief Get the total number of NFA's states.
  *
  * Returns total number of NFA's states.
  *
@@ -70,7 +70,7 @@ const char *nfa_get_comment(const struct nfa *nfa, size_t *size);
 size_t nfa_state_count(const struct nfa *nfa);
 
 /**
- * Get initial NFA's state.
+ * @brief Get the index of the initial state.
  *
  * Returns index of the initial state.
  *
@@ -80,7 +80,7 @@ size_t nfa_state_count(const struct nfa *nfa);
 size_t nfa_get_initial_state(const struct nfa *nfa);
 
 /**
- * Set initial NFA's state.
+ * @brief Set the index of the initial state.
  *
  * Sets index of the initial state.
  *
@@ -91,7 +91,7 @@ size_t nfa_get_initial_state(const struct nfa *nfa);
 int nfa_set_initial_state(struct nfa *nfa, size_t index);
 
 /**
- * Rebuild of NFA structure.
+ * @brief Rebuild the NFA by removing unreachable states and lambda-transitions.
  *
  * Removes unreachable states and lambda-transitions.
  *
@@ -101,7 +101,7 @@ int nfa_set_initial_state(struct nfa *nfa, size_t index);
 int nfa_rebuild(struct nfa *nfa);
 
 /**
- * Join two NFA.
+ * @brief Join two NFAs into one.
  *
  * Joins two NFA - dst and src (dst|src) and saves the result to dst.
  *
@@ -112,7 +112,7 @@ int nfa_rebuild(struct nfa *nfa);
 int nfa_join(struct nfa *dst, const struct nfa *src);
 
 /**
- * Add new node (state) to the NFA.
+ * @brief Add a new state to the NFA.
  *
  * Adds new empty state to the NFA and returns the newly created state's index.
  *
@@ -123,7 +123,7 @@ int nfa_join(struct nfa *dst, const struct nfa *src);
 int nfa_add_node(struct nfa *nfa, size_t *index);
 
 /**
- * Add multiple new states to the NFA.
+ * @brief Add multiple new states to the NFA.
  *
  * Adds multiple new empty states to the NFA and returns index of the first
  * newly created state.
@@ -136,7 +136,7 @@ int nfa_add_node(struct nfa *nfa, size_t *index);
 int nfa_add_node_n(struct nfa *nfa, size_t cnt, size_t *index);
 
 /**
- * Check if NFA's state is an accepting (final) state.
+ * @brief Check if the state is marked as final.
  *
  * Checks if the state with provided index is marked as final.
  *
@@ -147,7 +147,7 @@ int nfa_add_node_n(struct nfa *nfa, size_t cnt, size_t *index);
 int nfa_state_is_final(const struct nfa *nfa, size_t state);
 
 /**
- * Mark or unmark the NFA's state as a final state.
+ * @brief Mark or unmark a state as final.
  *
  * Marks the state with provided index as final or remove this mark.
  *
@@ -159,7 +159,7 @@ int nfa_state_is_final(const struct nfa *nfa, size_t state);
 int nfa_state_set_final(struct nfa *nfa, size_t state, int final);
 
 /**
- * Add lambda-transition to NFA.
+ * @brief Add lambda-transition to NFA.
  *
  * Adds lambda-transition between two states.
  *
@@ -171,7 +171,7 @@ int nfa_state_set_final(struct nfa *nfa, size_t state, int final);
 int nfa_add_lambda_trans(struct nfa *nfa, size_t from, size_t to);
 
 /**
- * Lambda-transitions from a state.
+ * @brief Get lambda-transitions from a state.
  *
  * Returns total number of lambda-transitions and list of pointed states
  * from a given state. List of states must not be used after NFA changes.
@@ -184,7 +184,7 @@ int nfa_add_lambda_trans(struct nfa *nfa, size_t from, size_t to);
 size_t nfa_get_lambda_trans(const struct nfa *nfa, size_t from, size_t **trans);
 
 /**
- * Add transition to NFA.
+ * @brief Add transition to NFA.
  *
  * Adds transition between two states.
  *
@@ -197,7 +197,7 @@ size_t nfa_get_lambda_trans(const struct nfa *nfa, size_t from, size_t **trans);
 int nfa_add_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to);
 
 /**
- * Transitions from a state.
+ * @brief Get transitions from a state by a given mark.
  *
  * Returns total number of transitions and list of pointed states
  * from a given state by a given mark. List of states must not be used
@@ -212,7 +212,7 @@ int nfa_add_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to);
 size_t nfa_get_trans(const struct nfa *nfa, size_t from, unsigned char mark, size_t **trans);
 
 /**
- * Remove transition from NFA.
+ * @brief Remove transition from NFA.
  *
  * Removes transition between two states.
  *
@@ -225,7 +225,7 @@ size_t nfa_get_trans(const struct nfa *nfa, size_t from, unsigned char mark, siz
 int nfa_remove_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to);
 
 /**
- * Remove all transitions from specific NFA's state.
+ * @brief Remove all transitions from a state.
  *
  * Removes all transitions from the state.
  *
@@ -236,9 +236,9 @@ int nfa_remove_trans(struct nfa *nfa, size_t from, unsigned char mark, size_t to
 int nfa_remove_trans_all(struct nfa *nfa, size_t from);
 
 /**
- * Copy non-lambda transitions from one NFA's state to another.
+ * @brief Copy all outgoing transitions from one state to another.
  *
- * Copies all outgoing transitions from one state to another.
+ * @p to state will have all outgoing transitions from @p from state added to it.
  *
  * @param nfa	pointer to the nfa with corresponding states
  * @param to	state where transitions will be copied
@@ -248,9 +248,7 @@ int nfa_remove_trans_all(struct nfa *nfa, size_t from);
 int nfa_copy_trans(struct nfa *nfa, size_t to, size_t from);
 
 /**
- * Remove all lambda-transitions by rebuilding NFA.
- *
- * Removes all lambda-transitions from NFA but keeps accepted regular language.
+ * @brief Remove all lambda-transitions from NFA but keep accepted regular language.
  *
  * @param nfa	pointer to the nfa from where lambda-transitions will be removed
  * @return	0 on success

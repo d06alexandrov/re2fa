@@ -19,7 +19,7 @@
 static inline size_t max_size(size_t a, size_t b) { return a > b ? a : b; }
 
 /**
- * structure that represents a set of NFA transitions that share the same label
+ * @brief Structure that represents a set of edges (transitions) in a NFA.
  */
 struct nfa_edge {
     /**
@@ -33,7 +33,7 @@ struct nfa_edge {
 };
 
 /**
- * structure that represents Non-deterministic Finite-state Automaton's state
+ * @brief Structure that represents a node (state) in a NFA.
  */
 struct nfa_node {
     /**
@@ -64,33 +64,32 @@ struct nfa_node {
 
 struct nfa {
     /**
-     * char string with arbitrary information
-     * using mainly for storing original regular expression
+     * @brief Comment associated with the NFA.
      */
-    char *comment; /* char string with any info */
+    char *comment;
 
     /**
-     * size of allocated for the comment memory
+     * @brief Size of the comment data in bytes.
      */
     size_t comment_size;
 
     /**
-     * total number of nfa states
+     * @brief Number of states (nodes) in the NFA.
      */
     size_t node_cnt;
 
     /**
-     * number of allocated states (greater or equal to the node_cnt)
+     * @brief Number of allocated states (nodes) in the NFA.
      */
-    size_t node_mem_size;
+    size_t node_allocated;
 
     /**
-     * array that holds all nfa states (nodes)
+     * @brief Array of NFA states (nodes).
      */
     struct nfa_node *nodes;
 
     /**
-     * index of the first (initial) state
+     * @brief Index of the initial state in the NFA.
      */
     size_t first_index;
 };
@@ -118,7 +117,7 @@ static void nfa_init(struct nfa *nfa)
     nfa->comment = NULL;
     nfa->comment_size = 0;
     nfa->node_cnt = 0;
-    nfa->node_mem_size = 0;
+    nfa->node_allocated = 0;
     nfa->nodes = NULL;
     nfa->first_index = 0;
 }
@@ -350,10 +349,10 @@ int nfa_join(struct nfa *dst, const struct nfa *src)
 
 int nfa_add_node(struct nfa *nfa, size_t *index)
 {
-    if (nfa->node_mem_size == nfa->node_cnt) {
+    if (nfa->node_allocated == nfa->node_cnt) {
         void *tmp = nfa->nodes;
-        nfa->node_mem_size += NFA_CHUNK_SIZE;
-        nfa->nodes = malloc(nfa->node_mem_size * sizeof(struct nfa_node));
+        nfa->node_allocated += NFA_CHUNK_SIZE;
+        nfa->nodes = malloc(nfa->node_allocated * sizeof(struct nfa_node));
         memcpy(nfa->nodes, tmp, nfa->node_cnt * sizeof(struct nfa_node));
         free(tmp);
     }
@@ -670,7 +669,7 @@ void nfa_print(struct nfa *dst)
 {
     struct nfa_node *node;
     size_t i;
-    printf("#NFA: cnt[%zu], mem_size[%zu], first[%zu]\n", dst->node_cnt, dst->node_mem_size,
+    printf("#NFA: cnt[%zu], mem_size[%zu], first[%zu]\n", dst->node_cnt, dst->node_allocated,
            dst->first_index);
     for (i = 0, node = dst->nodes; i < dst->node_cnt; i++, node++) {
         printf("{node [shape = %s, %s]; \"%zu\";}\n", (node->final ? "doublecircle" : "circle"),

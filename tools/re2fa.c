@@ -217,7 +217,7 @@ int main(int argc, char **argv)
 			dfa_cnt = nfa_cnt;
 			main_nfa_to_dfa(&dfa, nfa, &dfa_cnt);
 			for (int i = 0; i < nfa_cnt; i++)
-				nfa_free(nfa + i);
+				nfa_free(nfa[i]);
 			free(nfa);
 		}
 
