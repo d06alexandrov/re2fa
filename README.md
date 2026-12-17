@@ -1,6 +1,6 @@
 # Regular Expressions to Finite-state Automaton (RE2FA) #
 
-[![codecov](https://codecov.io/github/d06alexandrov/re2fa/branch/master/graph/badge.svg?token=7T0YULZK6L)](https://codecov.io/github/d06alexandrov/re2fa)
+[![codecov](https://codecov.io/github/d06alexandrov/re2fa/graph/badge.svg?token=7T0YULZK6L)](https://codecov.io/github/d06alexandrov/re2fa)
 
 ## Overview ##
 
