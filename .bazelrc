@@ -6,3 +6,24 @@ coverage --combined_report=lcov
 coverage --instrumentation_filter=^//lib[:/]
 coverage --copt=-O0
 coverage --test_output=errors
+
+# Sanitizers: bazel test --config=asan|ubsan|sanitize //test/...
+build:sanitizer_common --copt=-fno-omit-frame-pointer
+build:sanitizer_common --copt=-g
+build:sanitizer_common --strip=never
+
+# AddressSanitizer: out-of-bounds, use-after-free, double free; LeakSanitizer is included
+build:asan --config=sanitizer_common
+build:asan --copt=-fsanitize=address
+build:asan --linkopt=-fsanitize=address
+
+# UndefinedBehaviorSanitizer: abort on the first error, so the test fails
+build:ubsan --config=sanitizer_common
+build:ubsan --copt=-fsanitize=undefined
+build:ubsan --copt=-fno-sanitize-recover=undefined
+build:ubsan --linkopt=-fsanitize=undefined
+build:ubsan --test_env=UBSAN_OPTIONS=print_stacktrace=1
+
+# Both together
+build:sanitize --config=asan
+build:sanitize --config=ubsan

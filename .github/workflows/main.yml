@@ -65,18 +65,27 @@ jobs:
   test:
     strategy:
       fail-fast: false
+      matrix:
+        include:
+          - name: default
+            flags: ""
+          - name: asan
+            flags: --config=asan
+          - name: ubsan
+            flags: --config=ubsan
 
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
       - name: Run tests
-        run: bazel test //test/...
+        run: bazel test ${{ matrix.flags }} //test/...
       - name: Upload test log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test_log_${{ github.job }}
+          name: test_log_${{ github.job }}_${{ matrix.name }}
           path: |
             bazel-testlogs/test/**/test.log
             bazel-testlogs/test/**/test.xml
